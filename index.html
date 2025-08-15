@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>오늘의 동나세공 운세 · Green (External Images)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Gamja+Flower&family=Jua&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#EAF8E6; --bg2:#F6FBF4; --card:#FFFFFF; --ink:#24422B; --muted:#5F7A66;
+      --accent:#46B97B; --accent2:#7AD39F; --border:#BFE6CE; --shadow:0 10px 30px rgba(70,185,123,.18);
+      --radius:24px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:var(--bg);
+      font-family:"Gamja Flower","Noto Sans KR",sans-serif;
+      color:var(--ink);
+      display:flex; align-items:center; justify-content:center;
+      padding:20px; position:relative; overflow:hidden;
+    }
+
+    /* 9 background shapes */
+    .shape-grid{ position:fixed; inset:0; pointer-events:none; opacity:.18; }
+    .shape-grid .cell{ position:absolute; width:24vw; height:30vh; }
+    .pos-1{ left:6vw;  top:6vh; } .pos-2{ left:38vw; top:6vh; } .pos-3{ left:70vw; top:6vh; }
+    .pos-4{ left:6vw;  top:36vh; } .pos-5{ left:38vw; top:36vh; } .pos-6{ left:70vw; top:36vh; }
+    .pos-7{ left:6vw;  top:66vh; } .pos-8{ left:38vw; top:66vh; } .pos-9{ left:70vw; top:66vh; }
+    .shape{ width:64px; height:64px; }
+    .circle{ border-radius:50%; background:#BEEED1; border:4px solid #52B57D; }
+    .tri{ width:0; height:0; border-left:34px solid transparent; border-right:34px solid transparent; border-bottom:60px solid #D6F6E3; position:relative; }
+    .tri::after{ content:""; position:absolute; left:-34px; top:0; border-left:34px solid transparent; border-right:34px solid transparent; border-bottom:60px solid transparent; border-bottom-color:#52B57D; transform:translateY(4px); }
+
+    /* floating clovers */
+    .bg-clover{
+      position:fixed; width:min(26vw, 260px); height:auto;
+      opacity:.14; pointer-events:none; object-fit:contain;
+      animation: float 8s ease-in-out infinite;
+    }
+    .bg-tr{ top:-12px; right:-28px; animation-delay:-.7s; }
+    .bg-bl{ bottom:-12px; left:-28px; animation-delay:-1.6s; }
+    @keyframes float{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-8px) } }
+
+    /* card */
+    .frame{
+      width:100%; max-width:520px;
+      background:var(--card); border-radius:var(--radius);
+      box-shadow:var(--shadow); padding:18px;
+      border:3px solid var(--border); position:relative; overflow:hidden;
+      opacity:0; transition:opacity .4s ease;
+    }
+    .frame.ready{ opacity:1; }
+    .tape{ content:""; position:absolute; top:10px; left:50%; transform:translateX(-50%) rotate(-2deg);
+      width:180px; height:30px; background:#CFF2D9; border-radius:8px; box-shadow:0 2px 0 rgba(0,0,0,.05) inset; z-index:0; pointer-events:none; }
+    header{ display:flex; align-items:center; gap:12px; padding-top:12px; position:relative; z-index:1; }
+    .title{ font-family:"Jua",sans-serif; font-size:28px; letter-spacing:.5px; color:#1E8B56; }
+    .meta{ font-size:14px; color:var(--muted); }
+    .art{ margin-left:auto; width:min(36vw, 200px); height:auto; object-fit:contain; }
+
+    .card{
+      background:var(--bg2);
+      border-radius:18px; border:2px dashed var(--border);
+      padding:16px 16px 12px; margin-top:12px; position:relative; z-index:1;
+    }
+    .fortune{ font-size:24px; line-height:1.55; }
+
+    .row{ display:flex; gap:8px; margin-top:14px; flex-wrap:wrap }
+    .btn{ border-radius:14px; border:2px solid var(--accent2); padding:10px 14px; background:#fff;
+      font-family:"Jua",sans-serif; cursor:pointer; color:#117A45; }
+    .btn.primary{ background:var(--accent); color:#fff; border-color:var(--accent) }
+    .note{ font-size:12px; color:#5A7F66; text-align:center; margin-top:8px }
+
+    .warn{ background:#FFFBEA; border:2px solid #FFE6A3; color:#8A6B00; border-radius:14px; padding:10px; font-size:14px; margin-bottom:8px; }
+
+    /* motion */
+    @keyframes bounce{ 0%,20%,50%,80%,100% { transform:translateY(0) } 40%{ transform:translateY(-12px) } 60%{ transform:translateY(-6px) } }
+    .bounce{ animation:bounce 2.2s infinite; transform-origin:center bottom; }
+
+    /* splash */
+    .splash{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:var(--bg); z-index:999; transition:opacity .4s ease; }
+    .splash.hidden{ opacity:0; pointer-events:none; }
+    .splash-card{ background:var(--card); border:3px solid var(--border); border-radius:22px; padding:26px 22px; box-shadow:var(--shadow); text-align:center; min-width:260px; }
+    .splash-illo{ width:min(40vw, 240px); height:auto; margin:0 auto 12px; border-radius:16px; object-fit:contain; }
+    .splash-text{ font-size:18px; color:var(--ink); }
+
+    @media (max-width:420px){
+      .title{ font-size:24px; }
+      .art{ width:min(44vw, 180px); }
+      .splash-illo{ width:min(60vw, 220px); }
+      .fortune{ font-size:22px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 9 background shapes -->
+  <div class="shape-grid" aria-hidden="true">
+    <div class="cell pos-1"><div class="shape circle"></div></div>
+    <div class="cell pos-2"><div class="shape tri"></div></div>
+    <div class="cell pos-3"><div class="shape circle"></div></div>
+    <div class="cell pos-4"><div class="shape tri"></div></div>
+    <div class="cell pos-5"><div class="shape circle"></div></div>
+    <div class="cell pos-6"><div class="shape tri"></div></div>
+    <div class="cell pos-7"><div class="shape tri"></div></div>
+    <div class="cell pos-8"><div class="shape circle"></div></div>
+    <div class="cell pos-9"><div class="shape tri"></div></div>
+  </div>
+
+  <!-- floating bg clovers -->
+  <img src="images/bg_clover.png" class="bg-clover bg-tr" alt="" aria-hidden="true">
+  <img src="images/bg_clover.png" class="bg-clover bg-bl" alt="" aria-hidden="true">
+
+  <!-- Splash -->
+  <div id="splash" class="splash" role="status" aria-live="polite" aria-label="로딩 중">
+    <div class="splash-card">
+      <img src="images/loading.png" class="splash-illo bounce" alt="로딩">
+      <div class="splash-text">오늘의 동나세공의 운세를 보는 중...</div>
+    </div>
+  </div>
+
+  <!-- Card -->
+  <div class="frame">
+    <div class="tape"></div>
+    <header>
+      <div>
+        <div class="title">오늘의 동나세공 운세</div>
+        <div class="meta" id="meta"></div>
+      </div>
+      <img src="images/mascot.png" class="art bounce" alt="네잎클로버 마스코트">
+    </header>
+
+    <div id="warning" class="warn" style="display:none">URL에 그룹(g)과 유저(u) 파라미터가 필요해요. 예: <code>?g=crew42&u=ji</code></div>
+
+    <section class="card">
+      <div id="fortune" class="fortune">로딩 중...</div>
+      <div class="row">
+        <button class="btn" id="copy">링크 복사</button>
+        <button class="btn primary" id="share">공유하기</button>
+      </div>
+      <div class="note">내일 0시(한국시간) 이후에 새로운 운세가 열려요 🌿</div>
+    </section>
+  </div>
+
+<script>
+function getKSTDateString(){
+  const now = new Date();
+  const fmt = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'});
+  const p = fmt.formatToParts(now).reduce((a,b)=> (a[b.type]=b.value,a),{});
+  return `${p.year}-${p.month}-${p.day}`;
+}
+function xmur3(str){ let h=1779033703 ^ str.length; for(let i=0;i<str.length;i++){ h=Math.imul(h ^ str.charCodeAt(i),3432918353); h=(h<<13)|(h>>>19);} return function(){ h=Math.imul(h ^ (h>>>16),2246822507); h=Math.imul(h ^ (h>>>13),3266489909); return (h^=h>>>16)>>>0;}; }
+function seededIndex(key,n){ const rnd=xmur3(key)()/2**32; return Math.floor(rnd*n); }
+
+const FORTUNES = [
+"오늘 너의 하루는 동글동글하게 시작하지만, 세모낳게 끝난다~ 🔵🔺",
+"헉, 세모난 음식을 먹어야하는 날 🍙",
+"동그란 사랑이 굴러들어오는 날, 동그란 사람을 주목해! 💕⚪",
+"동글나라의 하루는 빛이 납니다, 세모 공주가 후레쉬를 켰어용 💡👑",
+"헉 통장잔고가 동그래! 0원... 💸😮",
+"헉 통장잔고가 동그래! 1000000000~~ 💰🤩",
+"동그란 구멍에 맞추느라 예쁜 각을 깎아내지말도록! 🪵⚪",
+"헉, 동그란 음식을 먹어야하는 날 🍩",
+"나도 운세보기가 귀찮은 날이 있으니 내일 와 😴",
+"오늘 밤엔 동그란 달을 꼭 보도록 해~ 세모난 달인가? 🌕🔺",
+"재미있는 허튼 짓을 해보자! 🤪🎉",
+"세모에게 연락하라! 📞🔺",
+"오늘 먼가 되는 날이니 머라도 해봐라 💪✨",
+"먹고 싶은 걸 먹어야 하는 날!! 🍜🍰",
+"헉 시험 운세가 짱! 시험보는 날이 아니라고? 유감~ 📝😆"
+];
+
+const TODAY_KST = getKSTDateString();
+
+function renderFortune(){
+  const params = new URLSearchParams(location.search);
+  const g = (params.get('g')||'').trim();
+  const u = (params.get('u')||'').trim();
+  const date = TODAY_KST;
+  const key = `${g}:${u}:${date}`;
+  const idx = seededIndex(key, FORTUNES.length);
+  const text = FORTUNES[idx];
+  document.getElementById('meta').textContent = `${date} · ${g||'g없음'} / ${u||'u없음'}`;
+  document.getElementById('fortune').textContent = text;
+  document.getElementById('warning').style.display = (g&&u) ? "none" : "block";
+}
+renderFortune();
+setInterval(() => { if (getKSTDateString() !== TODAY_KST) location.reload(); }, 60*1000);
+
+// share/copy
+document.getElementById('copy').onclick = () => { navigator.clipboard.writeText(location.href); alert('링크를 복사했어요!'); };
+document.getElementById('share').onclick = async () => {
+  if (navigator.share){ await navigator.share({ title:'오늘의 동나세공 운세', url: location.href }); } else { alert('공유 기능을 지원하지 않는 브라우저에요 😅'); }
+};
+
+// Splash control
+document.addEventListener('DOMContentLoaded', () => {
+  const splash = document.getElementById('splash');
+  const frame = document.querySelector('.frame');
+  setTimeout(() => { splash.classList.add('hidden'); frame.classList.add('ready'); }, 3000);
+});
+</script>
+</body>
+</html>
